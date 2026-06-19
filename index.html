@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Swastik Plywood</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --r:#BE1E2D;--r2:#8C151F;--r3:#FCEAEB;--r4:#F5CDD0;
+  --w:#FFFFFF;--bg:#F5F1F1;--ink:#1C1414;
+  --g1:#665858;--g2:#998B8B;--g3:#D1C7C7;--g4:#EAE3E3;
+  --grn:#1B7A3A;--ylw:#B87D00;--blu:#1A5FA0;
+}
+body{
+  margin:0;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:#DDD5D5;
+  font-family:'Noto Sans',system-ui,sans-serif;color:var(--ink);
+}
+.device{
+  width:390px;height:820px;background:#0E0E0E;border-radius:48px;padding:12px;
+  box-shadow:0 40px 80px -20px rgba(30,5,5,0.5),inset 0 0 0 1px rgba(255,255,255,0.05);
+  position:relative;
+}
+.screen{
+  width:100%;height:100%;background:var(--bg);border-radius:38px;overflow:hidden;
+  position:relative;display:flex;flex-direction:column;
+}
+.notch{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:90px;height:5px;background:#333;border-radius:10px;z-index:99;
+}
+.sbar{
+  height:26px;flex:0 0 26px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;
+  font-size:10.5px;font-weight:700;color:var(--ink);background:var(--w);z-index:10;
+}
+
+/* views */
+.v{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.v.on{display:flex;}
+
+/* top bar */
+.tbar{
+  flex:0 0 auto;background:var(--r);color:var(--w);
+  padding:13px 16px;display:flex;align-items:center;gap:10px;
+}
+.tbar-logo{
+  width:32px;height:32px;flex:0 0 32px;
+  background:rgba(255,255,255,0.15);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+}
+.tbar-txt{flex:1;}
+.tbar-title{font-weight:700;font-size:15px;}
+.tbar-sub{font-size:9.5px;opacity:0.75;font-weight:500;margin-top:0;}
+.tbtn{
+  width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,0.12);
+  border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.tbtn:active{background:rgba(255,255,255,0.28);}
+
+/* bottom nav */
+.bnav{
+  flex:0 0 56px;background:var(--w);display:flex;
+  border-top:1px solid var(--g4);
+}
+.bn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;cursor:pointer;color:var(--g2);
+  font-size:9px;font-weight:600;position:relative;
+  -webkit-user-select:none;user-select:none;
+}
+.bn.act{color:var(--r);}
+.bn.act::after{content:'';position:absolute;top:-1px;left:22%;right:22%;height:2.5px;background:var(--r);border-radius:0 0 2px 2px;}
+.bn svg{width:19px;height:19px;}
+.bn:active{opacity:0.6;}
+
+.sc{flex:1;overflow-y:auto;padding:12px 14px 16px;-webkit-overflow-scrolling:touch;}
+.sc::-webkit-scrollbar{display:none;}
+
+/* ---- LOGIN ---- */
+.login-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 24px;background:var(--w);}
+.lb-top{text-align:center;margin-bottom:28px;}
+.lb-circle{
+  width:68px;height:68px;margin:0 auto 10px;border-radius:50%;
+  background:var(--r);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px -5px rgba(190,30,45,0.5);
+}
+.lb-name{font-weight:800;font-size:18px;color:var(--ink);}
+.lb-tag{font-size:11px;color:var(--g1);margin-top:2px;}
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:10.5px;font-weight:700;color:var(--g1);margin-bottom:4px;letter-spacing:0.03em;}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid var(--g3);
+  background:var(--bg);font-size:13.5px;font-family:inherit;color:var(--ink);outline:none;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--r);}
+.fg textarea{resize:none;min-height:52px;}
+.pbtn{
+  width:100%;padding:12px;border:none;border-radius:9px;background:var(--r);
+  color:var(--w);font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer;
+  margin-top:4px;box-shadow:0 5px 14px -5px rgba(190,30,45,0.5);
+}
+.pbtn:active{opacity:0.85;}
+.pbtn-o{background:var(--w);color:var(--r);border:1.5px solid var(--r);box-shadow:none;}
+.emsg{text-align:center;font-size:11.5px;color:var(--r2);font-weight:600;min-height:16px;margin-top:7px;}
+.hbox{margin-top:20px;text-align:center;font-size:10.5px;color:var(--g1);background:var(--r3);border-radius:7px;padding:7px 8px;}
+.hbox b{color:var(--r2);}
+
+/* cards */
+.cd{background:var(--w);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 5px rgba(80,20,20,0.06);border:1px solid var(--g4);}
+.cd-s{padding:10px 12px;margin-bottom:8px;}
+
+/* home */
+.dhi{font-size:11.5px;color:var(--g1);font-weight:500;}
+.dname{font-weight:800;font-size:16px;margin-top:1px;}
+.drow{display:flex;gap:7px;margin-top:10px;}
+.dst{flex:1;background:var(--w);border-radius:10px;padding:9px;text-align:center;border:1px solid var(--g4);box-shadow:0 1px 4px rgba(80,20,20,0.05);}
+.dst-n{font-weight:800;font-size:18px;color:var(--r);}
+.dst-l{font-size:8.5px;color:var(--g2);font-weight:700;text-transform:uppercase;margin-top:1px;}
+.stl{font-weight:700;font-size:10.5px;color:var(--g2);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 9px;}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.cc{
+  background:var(--w);border-radius:12px;padding:12px;cursor:pointer;
+  border:1px solid var(--g4);box-shadow:0 1px 4px rgba(80,20,20,0.05);
+  position:relative;
+}
+.cc:active{transform:scale(0.97);}
+.cc-name{font-weight:700;font-size:12.5px;margin-top:2px;}
+.cc-qty{font-size:10.5px;color:var(--g1);margin-top:1px;}
+.cc-bar{height:3.5px;background:var(--g4);border-radius:2px;margin-top:7px;overflow:hidden;}
+.cc-fill{height:100%;background:var(--r);border-radius:2px;}
+.cc-badge{display:inline-block;margin-top:5px;font-size:8px;font-weight:700;padding:2px 5px;border-radius:4px;}
+.badge-low{background:var(--r3);color:var(--r2);}
+.badge-ok{background:#E6F4EA;color:var(--grn);}
+.cc-pct{position:absolute;top:9px;right:10px;font-size:9.5px;font-weight:800;color:var(--r);}
+.chwrap{background:var(--w);border-radius:12px;padding:12px 10px 4px;border:1px solid var(--g4);box-shadow:0 1px 4px rgba(80,20,20,0.05);}
+
+/* stock */
+.tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+.tab{padding:6px 12px;border-radius:7px;font-size:10.5px;font-weight:700;background:var(--g4);color:var(--g1);cursor:pointer;border:none;font-family:inherit;}
+.tab.act{background:var(--r);color:var(--w);}
+.tab:active{opacity:0.7;}
+.sr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 12px;background:var(--w);border-radius:10px;margin-bottom:7px;
+  border:1px solid var(--g4);
+}
+.sr.low{border-color:var(--r4);background:var(--r3);}
+.sr-name{font-weight:700;font-size:12px;}
+.sr-detail{font-size:9.5px;color:var(--g2);margin-top:1px;}
+.sr-warn{font-size:9px;color:var(--r2);font-weight:700;margin-top:1px;}
+.sr-qty{font-weight:800;font-size:16px;text-align:right;}
+.sr.low .sr-qty{color:var(--r2);}
+.sr-unit{font-size:8.5px;color:var(--g2);font-weight:600;text-align:right;}
+
+/* billing */
+.bi-row{display:flex;gap:6px;align-items:flex-end;margin-bottom:8px;}
+.bi-row .fg{flex:1;margin-bottom:0;}
+.bi-row .fg.w2{flex:0.55;}
+.add-btn{padding:8px 10px;border-radius:7px;background:var(--r3);color:var(--r);font-weight:700;font-size:11px;border:none;cursor:pointer;font-family:inherit;margin-bottom:5px;}
+.add-btn:active{background:var(--r4);}
+.bt{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;background:var(--r);color:var(--w);border-radius:10px;margin:8px 0;}
+.bt-l{font-weight:600;font-size:12px;}
+.bt-a{font-weight:800;font-size:18px;}
+.rm-btn{
+  width:26px;height:26px;flex:0 0 26px;border-radius:6px;
+  background:var(--r3);border:none;color:var(--r);font-size:15px;
+  font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+
+/* bills */
+.bc{background:var(--w);border-radius:11px;padding:12px;margin-bottom:9px;border:1px solid var(--g4);box-shadow:0 1px 4px rgba(80,20,20,0.05);cursor:pointer;}
+.bc:active{background:var(--bg);}
+.bc-top{display:flex;justify-content:space-between;align-items:center;}
+.bc-id{font-weight:800;font-size:12px;color:var(--r);}
+.bc-date{font-size:10px;color:var(--g2);}
+.bc-cust{font-weight:600;font-size:12px;margin-top:3px;}
+.bc-amt{font-weight:800;font-size:14px;margin-top:2px;}
+.st{display:inline-block;padding:2px 6px;border-radius:4px;font-size:8.5px;font-weight:700;}
+.st-del{background:#E3F2FD;color:var(--blu);}
+.st-pen{background:#FFF3E0;color:var(--ylw);}
+.st-trn{background:#FFF8E1;color:#E65100;}
+.st-paid{background:#E6F4EA;color:var(--grn);}
+
+/* customers */
+.cuc{background:var(--w);border-radius:11px;padding:12px;margin-bottom:9px;border:1px solid var(--g4);}
+.cu-name{font-weight:700;font-size:12.5px;}
+.cu-ph{font-size:10.5px;color:var(--g1);margin-top:1px;}
+.cu-meta{display:flex;gap:10px;margin-top:5px;font-size:10px;color:var(--g2);}
+.cu-meta b{color:var(--ink);font-weight:700;}
+.cu-addr{font-size:10px;color:var(--g2);margin-top:3px;font-style:italic;}
+
+/* modal */
+.mbg{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,0.4);display:none;align-items:flex-end;justify-content:center;}
+.mbg.on{display:flex;}
+.msh{width:100%;max-height:82%;background:var(--w);border-radius:20px 20px 0 0;overflow-y:auto;padding:18px 16px 28px;animation:sUp .2s ease;}
+@keyframes sUp{from{transform:translateY(50px);opacity:0.5}to{transform:translateY(0);opacity:1}}
+.mh{width:32px;height:3.5px;background:var(--g3);border-radius:3px;margin:0 auto 14px;}
+.mt{font-weight:800;font-size:15px;margin-bottom:12px;}
+.mr{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px solid var(--g4);}
+.mr:last-child{border:none;}
+.mr-l{color:var(--g1);font-weight:500;}
+.mr-v{font-weight:700;text-align:right;max-width:55%;}
+.mi-h{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;color:var(--g2);text-transform:uppercase;padding:7px 0 3px;margin-top:6px;border-bottom:1.5px solid var(--g4);}
+.mi-r{display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0;border-bottom:1px solid var(--g4);}
+.mt-r{display:flex;justify-content:space-between;padding:9px 0;font-weight:800;font-size:13.5px;}
+
+/* delivery tracking */
+.dt{margin-top:12px;padding:10px;background:var(--bg);border-radius:9px;}
+.dt-t{font-weight:700;font-size:11.5px;margin-bottom:7px;}
+.ds{display:flex;align-items:flex-start;gap:9px;position:relative;padding-bottom:12px;}
+.ds:last-child{padding-bottom:0;}
+.dd{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--g3);margin-top:2px;z-index:2;}
+.dd.done{background:var(--grn);}
+.dd.act{background:var(--r);box-shadow:0 0 0 3px var(--r3);}
+.ds:not(:last-child)::before{content:'';position:absolute;left:4px;top:11px;width:1.5px;height:calc(100% - 5px);background:var(--g3);}
+.dt-x{font-size:11px;font-weight:600;}
+.dt-tm{font-size:9px;color:var(--g2);margin-top:1px;}
+
+/* delivery map section */
+.map-zone{margin-bottom:10px;}
+.map-card{background:var(--w);border-radius:12px;border:1px solid var(--g4);overflow:hidden;box-shadow:0 1px 4px rgba(80,20,20,0.05);}
+.map-card svg{display:block;width:100%;}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;font-size:9.5px;color:var(--g1);font-weight:600;border-top:1px solid var(--g4);}
+.map-legend span{display:flex;align-items:center;gap:4px;}
+.map-legend .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;}
+
+.del-card{
+  background:var(--w);border-radius:11px;padding:12px;margin-bottom:9px;
+  border:1px solid var(--g4);cursor:pointer;
+}
+.del-card:active{background:var(--bg);}
+.del-top{display:flex;justify-content:space-between;align-items:center;}
+.del-route{font-size:10px;color:var(--g1);margin-top:2px;}
+.del-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:5px;}
+
+/* search */
+.sbox{
+  display:flex;align-items:center;gap:7px;background:var(--w);
+  border:1px solid var(--g3);border-radius:9px;padding:0 10px;margin-bottom:12px;
+}
+.sbox input{flex:1;padding:9px 0;border:none;outline:none;font-size:12.5px;font-family:inherit;background:transparent;}
+.sbox svg{flex:0 0 15px;color:var(--g2);}
+
+.empty{text-align:center;padding:35px 18px;color:var(--g2);font-size:12.5px;}
+.toast{
+  position:absolute;bottom:70px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--w);padding:9px 16px;border-radius:9px;
+  font-size:11.5px;font-weight:600;z-index:90;opacity:0;transition:opacity .25s;
+  pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;}
+.back-btn{display:flex;align-items:center;gap:8px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="device">
+<div class="notch"></div>
+<div class="screen" id="app">
+
+<div class="sbar"><span id="clk">9:41</span><span style="font-size:9px;letter-spacing:1px">▎▎▎ ⚡</span></div>
+
+<!-- LOGIN -->
+<div class="v on" id="v-login">
+  <div class="login-body">
+    <div class="lb-top">
+      <div class="lb-circle" id="swastik-logo-login">
+        <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+          <line x1="20" y1="5" x2="20" y2="35" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="5" y1="20" x2="35" y2="20" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="20" y1="5" x2="29" y2="5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="35" y1="20" x2="35" y2="29" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="20" y1="35" x2="11" y2="35" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="5" y1="20" x2="5" y2="11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="1.8" fill="#fff" opacity="0.65"/>
+          <circle cx="28" cy="12" r="1.8" fill="#fff" opacity="0.65"/>
+          <circle cx="28" cy="28" r="1.8" fill="#fff" opacity="0.65"/>
+          <circle cx="12" cy="28" r="1.8" fill="#fff" opacity="0.65"/>
+        </svg>
+      </div>
+      <div class="lb-name">Swastik Plywood</div>
+      <div class="lb-tag">Plywood · Shuttering · Laminates · W/OF</div>
+    </div>
+    <div class="fg"><label>Username</label><input id="inp-u" placeholder="Enter username" autocomplete="off"></div>
+    <div class="fg"><label>Password</label><input id="inp-p" type="password" placeholder="Enter password"></div>
+    <button class="pbtn" onclick="doLogin()">Sign In</button>
+    <div class="emsg" id="lerr"></div>
+    <div class="hbox">Username <b>admin</b> &nbsp; Password <b>admin123</b></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="v" id="v-main">
+  <div class="tbar">
+    <div class="tbar-logo">
+      <svg width="18" height="18" viewBox="0 0 40 40" fill="none">
+        <line x1="20" y1="5" x2="20" y2="35" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+        <line x1="5" y1="20" x2="35" y2="20" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+        <line x1="20" y1="5" x2="29" y2="5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="35" y1="20" x2="35" y2="29" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="20" y1="35" x2="11" y2="35" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="5" y1="20" x2="5" y2="11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="1.5" fill="#fff" opacity="0.6"/>
+        <circle cx="28" cy="12" r="1.5" fill="#fff" opacity="0.6"/>
+        <circle cx="28" cy="28" r="1.5" fill="#fff" opacity="0.6"/>
+        <circle cx="12" cy="28" r="1.5" fill="#fff" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="tbar-txt">
+      <div class="tbar-title" id="ptitle">Swastik Plywood</div>
+      <div class="tbar-sub" id="psub">Dashboard</div>
+    </div>
+    <div class="tbtn" onclick="doLogout()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </div>
+  </div>
+
+  <div class="sc" id="pg-home" style="display:block"></div>
+  <div class="sc" id="pg-stock" style="display:none"></div>
+  <div class="sc" id="pg-bill" style="display:none"></div>
+  <div class="sc" id="pg-del" style="display:none"></div>
+  <div class="sc" id="pg-hist" style="display:none"></div>
+
+  <div class="bnav">
+    <div class="bn act" data-p="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>Home</span>
+    </div>
+    <div class="bn" data-p="stock" onclick="go('stock')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg><span>Stock</span>
+    </div>
+    <div class="bn" data-p="bill" onclick="go('bill')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>New Bill</span>
+    </div>
+    <div class="bn" data-p="del" onclick="go('del')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 012 2v6a2 2 0 01-2 2h-2"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M8 18h8"/></svg><span>Delivery</span>
+    </div>
+    <div class="bn" data-p="hist" onclick="go('hist')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>History</span>
+    </div>
+  </div>
+</div>
+
+<div class="mbg" id="bmod"><div class="msh" id="bmod-body"></div></div>
+<div class="toast" id="toast"></div>
+
+</div></div>
+
+<script>
+const CRED={u:'admin',p:'admin123'};
+
+// ===== INVENTORY from handwritten note =====
+const inv={
+  plywood:{
+    label:'Plywood',unit:'sheets',cap:600,
+    items:[
+      {name:'KIT 19mm 8×4',brand:'KIT',thick:'19mm',size:'8×4',qty:85,reorder:30,rate:92},
+      {name:'KIT 12mm 8×4',brand:'KIT',thick:'12mm',size:'8×4',qty:60,reorder:25,rate:65},
+      {name:'TULSI 18mm 8×4',brand:'TULSI',thick:'18mm',size:'8×4',qty:70,reorder:30,rate:88},
+      {name:'TULSI 12mm 7×4',brand:'TULSI',thick:'12mm',size:'7×4',qty:45,reorder:20,rate:55},
+      {name:'TULSI 6mm 6×4',brand:'TULSI',thick:'6mm',size:'6×4',qty:50,reorder:20,rate:32},
+      {name:'MAHARAJA 19mm 8×4',brand:'MAHARAJA',thick:'19mm',size:'8×4',qty:40,reorder:25,rate:98},
+      {name:'MAHARAJA 18mm 8×3',brand:'MAHARAJA',thick:'18mm',size:'8×3',qty:35,reorder:20,rate:78},
+      {name:'MAHARAJA 9mm 7×3',brand:'MAHARAJA',thick:'9mm',size:'7×3',qty:55,reorder:20,rate:42},
+      {name:'REGAL 19mm 8×4',brand:'REGAL',thick:'19mm',size:'8×4',qty:30,reorder:20,rate:105},
+      {name:'REGAL 12mm 6×3',brand:'REGAL',thick:'12mm',size:'6×3',qty:25,reorder:15,rate:52},
+      {name:'RATAN 18mm 8×4',brand:'RATAN',thick:'18mm',size:'8×4',qty:38,reorder:20,rate:82},
+      {name:'RATAN 6mm 5×4',brand:'RATAN',thick:'6mm',size:'5×4',qty:42,reorder:20,rate:28},
+      {name:'RATAN 9mm 5×3',brand:'RATAN',thick:'9mm',size:'5×3',qty:30,reorder:15,rate:36}
+    ]
+  },
+  shuttering:{
+    label:'Shuttering',unit:'sheets',cap:200,
+    items:[
+      {name:'PANTHER 12mm 8×4',brand:'PANTHER',thick:'12mm',size:'8×4',qty:55,reorder:20,rate:58},
+      {name:'PANTHER 18mm 8×4',brand:'PANTHER',thick:'18mm',size:'8×4',qty:40,reorder:15,rate:75},
+      {name:'PANTHER 9mm 7×4',brand:'PANTHER',thick:'9mm',size:'7×4',qty:28,reorder:15,rate:44},
+      {name:'SHIVAM 12mm 8×4',brand:'SHIVAM',thick:'12mm',size:'8×4',qty:35,reorder:20,rate:52},
+      {name:'SHIVAM 18mm 8×4',brand:'SHIVAM',thick:'18mm',size:'8×4',qty:8,reorder:15,rate:70},
+      {name:'SHIVAM 6mm 6×4',brand:'SHIVAM',thick:'6mm',size:'6×4',qty:22,reorder:10,rate:30}
+    ]
+  },
+  laminates:{
+    label:'Laminates',unit:'sheets',cap:350,
+    items:[
+      {name:'SHRIDHA H/O 8109',brand:'SHRIDHA',finish:'H/O',code:'8109',qty:45,reorder:20,rate:42},
+      {name:'SHRIDHA HG 8303',brand:'SHRIDHA',finish:'HG',code:'8303',qty:38,reorder:20,rate:48},
+      {name:'ORION Matte',brand:'ORION',finish:'Matte',qty:52,reorder:25,rate:36},
+      {name:'ORION Glossy',brand:'ORION',finish:'Glossy',qty:40,reorder:20,rate:40},
+      {name:'TRUST LAM 1mm',brand:'TRUST LAM',finish:'Standard',qty:60,reorder:25,rate:34},
+      {name:'REAL PLUS Premium',brand:'REAL PLUS',finish:'Premium',qty:35,reorder:20,rate:52},
+      {name:'ECO TOUCH Matt',brand:'ECO TOUCH',finish:'Matt',qty:28,reorder:15,rate:30}
+    ]
+  },
+  wof:{
+    label:'W/OF',unit:'sheets',cap:150,
+    items:[
+      {name:'W/OF White 8×4',color:'White',size:'8×4',qty:32,reorder:15,rate:38},
+      {name:'W/OF White 6×4',color:'White',size:'6×4',qty:25,reorder:12,rate:28},
+      {name:'W/OF Off White 8×4',color:'Off White',size:'8×4',qty:28,reorder:15,rate:40},
+      {name:'W/OF Off White 6×4',color:'Off White',size:'6×4',qty:18,reorder:12,rate:30},
+      {name:'W/OF White 7×3',color:'White',size:'7×3',qty:5,reorder:10,rate:24}
+    ]
+  }
+};
+
+// ===== Ranchi delivery zones =====
+const zones=[
+  {name:'Upper Bazar',lat:23.3545,lng:85.3340,x:188,y:140},
+  {name:'Ratu Road',lat:23.3721,lng:85.3100,x:108,y:80},
+  {name:'Harmu',lat:23.3600,lng:85.3050,x:90,y:120},
+  {name:'Dhurwa',lat:23.3480,lng:85.2980,x:68,y:162},
+  {name:'Lalpur',lat:23.3650,lng:85.3250,x:150,y:105},
+  {name:'Kanke',lat:23.3850,lng:85.3180,x:130,y:48},
+  {name:'Doranda',lat:23.3390,lng:85.3350,x:192,y:185},
+  {name:'Morabadi',lat:23.3620,lng:85.3400,x:205,y:110},
+  {name:'Bariatu',lat:23.3700,lng:85.3300,x:170,y:85},
+  {name:'Kokar',lat:23.3500,lng:85.3180,x:145,y:155},
+  {name:'Argora',lat:23.3440,lng:85.3100,x:115,y:175}
+];
+
+let bills=[
+  {id:'SWK-1001',cust:'Rajesh Kumar Sahu',phone:'9876543210',addr:'Near Hanuman Mandir, Upper Bazar, Ranchi',zone:'Upper Bazar',
+   date:'2026-06-18',items:[{name:'KIT 19mm 8×4',qty:25,rate:92},{name:'PANTHER 12mm 8×4',qty:15,rate:58}],
+   total:25*92+15*58,gst:18,status:'delivered',delivery:{steps:[
+     {t:'Order Placed',time:'18 Jun, 9:15 AM',done:true},
+     {t:'Loaded & Dispatched',time:'18 Jun, 11:30 AM',done:true},
+     {t:'Out for Delivery',time:'18 Jun, 12:45 PM',done:true},
+     {t:'Delivered',time:'18 Jun, 2:10 PM',done:true}
+   ]}},
+  {id:'SWK-1002',cust:'Amit Construction Co.',phone:'9123456789',addr:'Ratu Road, Near Petrol Pump, Ranchi',zone:'Ratu Road',
+   date:'2026-06-19',items:[{name:'MAHARAJA 19mm 8×4',qty:40,rate:98},{name:'SHRIDHA HG 8303',qty:30,rate:48},{name:'TRUST LAM 1mm',qty:20,rate:34}],
+   total:40*98+30*48+20*34,gst:18,status:'transit',delivery:{steps:[
+     {t:'Order Placed',time:'19 Jun, 8:00 AM',done:true},
+     {t:'Loaded & Dispatched',time:'19 Jun, 10:30 AM',done:true},
+     {t:'Out for Delivery',time:'19 Jun, 11:45 AM',done:false},
+     {t:'Delivered',time:'—',done:false}
+   ]}},
+  {id:'SWK-1003',cust:'Sunita Devi',phone:'7654321098',addr:'Harmu Housing Colony, Ranchi',zone:'Harmu',
+   date:'2026-06-19',items:[{name:'W/OF White 8×4',qty:12,rate:38},{name:'ECO TOUCH Matt',qty:15,rate:30}],
+   total:12*38+15*30,gst:18,status:'pending',delivery:{steps:[
+     {t:'Order Placed',time:'19 Jun, 1:30 PM',done:true},
+     {t:'Loaded & Dispatched',time:'—',done:false},
+     {t:'Out for Delivery',time:'—',done:false},
+     {t:'Delivered',time:'—',done:false}
+   ]}},
+  {id:'SWK-1004',cust:'Dhurwa Interior Works',phone:'8765432109',addr:'Near Railway Station, Dhurwa, Ranchi',zone:'Dhurwa',
+   date:'2026-06-17',items:[{name:'REGAL 19mm 8×4',qty:20,rate:105},{name:'ORION Glossy',qty:25,rate:40},{name:'SHIVAM 18mm 8×4',qty:10,rate:70}],
+   total:20*105+25*40+10*70,gst:18,status:'delivered',delivery:{steps:[
+     {t:'Order Placed',time:'17 Jun, 10:00 AM',done:true},
+     {t:'Loaded & Dispatched',time:'17 Jun, 2:00 PM',done:true},
+     {t:'Out for Delivery',time:'17 Jun, 3:30 PM',done:true},
+     {t:'Delivered',time:'17 Jun, 5:00 PM',done:true}
+   ]}},
+  {id:'SWK-1005',cust:'Vikash Timber Mart',phone:'9988776655',addr:'Lalpur Chowk, Ranchi',zone:'Lalpur',
+   date:'2026-06-16',items:[{name:'TULSI 18mm 8×4',qty:30,rate:88},{name:'REAL PLUS Premium',qty:20,rate:52}],
+   total:30*88+20*52,gst:18,status:'delivered',delivery:{steps:[
+     {t:'Order Placed',time:'16 Jun, 9:00 AM',done:true},
+     {t:'Loaded & Dispatched',time:'16 Jun, 11:00 AM',done:true},
+     {t:'Out for Delivery',time:'16 Jun, 12:30 PM',done:true},
+     {t:'Delivered',time:'16 Jun, 3:00 PM',done:true}
+   ]}}
+];
+let billCtr=1006;
+let bItems=[{name:'',qty:'',rate:''}];
+let ch1=null;
+
+// ===== AUTH =====
+function doLogin(){
+  const u=document.getElementById('inp-u').value.trim(),p=document.getElementById('inp-p').value;
+  if(!u||!p){document.getElementById('lerr').textContent='Enter both fields';return;}
+  if(u===CRED.u&&p===CRED.p){document.getElementById('lerr').textContent='';sh('v-main');go('home');}
+  else document.getElementById('lerr').textContent='Wrong username or password';
+}
+function doLogout(){document.getElementById('inp-u').value='';document.getElementById('inp-p').value='';sh('v-login');}
+function sh(id){document.querySelectorAll('.v').forEach(v=>v.classList.remove('on'));document.getElementById(id).classList.add('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('v-login').classList.contains('on'))doLogin();});
+
+function go(pg){
+  document.querySelectorAll('.bn').forEach(b=>b.classList.toggle('act',b.dataset.p===pg));
+  ['home','stock','bill','del','hist'].forEach(p=>{document.getElementById('pg-'+p).style.display=p===pg?'block':'none';});
+  const t={home:['Swastik Plywood','Dashboard'],stock:['Stock','All Categories'],bill:['New Bill','Generate Invoice'],del:['Delivery','Track & Map'],hist:['History','Bills & Customers']};
+  document.getElementById('ptitle').textContent=t[pg][0];
+  document.getElementById('psub').textContent=t[pg][1];
+  if(pg==='home')rHome();if(pg==='stock')rStock();if(pg==='bill')rBill();if(pg==='del')rDel();if(pg==='hist')rHist();
+}
+
+// ===== HOME =====
+function rHome(){
+  let ts=0,tu=0,lc=0;const lb=[],tt=[];
+  Object.values(inv).forEach(c=>{const t=c.items.reduce((s,i)=>s+i.qty,0);ts+=c.items.length;tu+=t;lc+=c.items.filter(i=>i.qty<i.reorder).length;lb.push(c.label);tt.push(t);});
+  let h=`<div class="dhi">Welcome back,</div><div class="dname">Admin</div>
+    <div class="drow">
+      <div class="dst"><div class="dst-n">${ts}</div><div class="dst-l">Total SKUs</div></div>
+      <div class="dst"><div class="dst-n" style="color:${lc>0?'var(--r2)':'var(--grn)'}">${lc}</div><div class="dst-l">Low Stock</div></div>
+      <div class="dst"><div class="dst-n">${tu}</div><div class="dst-l">Units</div></div>
+    </div>
+    <div class="stl">Categories</div><div class="cgrid">`;
+  Object.entries(inv).forEach(([k,c])=>{
+    const t=c.items.reduce((s,i)=>s+i.qty,0),pct=Math.min(100,Math.round(t/c.cap*100)),hasLow=c.items.some(i=>i.qty<i.reorder);
+    h+=`<div class="cc" onclick="go('stock');openCat('${k}')">
+      <div class="cc-pct">${pct}%</div>
+      <div class="cc-name">${c.label}</div><div class="cc-qty">${t} ${c.unit}</div>
+      <div class="cc-bar"><div class="cc-fill" style="width:${pct}%"></div></div>
+      <div class="cc-badge ${hasLow?'badge-low':'badge-ok'}">${hasLow?'LOW STOCK':'IN STOCK'}</div>
+    </div>`;
+  });
+  h+=`</div><div class="stl">Stock Overview</div><div class="chwrap"><canvas id="mch" height="155"></canvas></div>`;
+
+  // active deliveries
+  const active=bills.filter(b=>b.status!=='delivered');
+  if(active.length){
+    h+=`<div class="stl">Active Deliveries</div>`;
+    active.forEach(b=>{
+      const stC=b.status==='transit'?'st-trn':'st-pen',stT=b.status==='transit'?'In Transit':'Pending';
+      h+=`<div class="del-card" onclick="openBD('${b.id}')">
+        <div class="del-top"><span class="bc-id">${b.id}</span><span class="st ${stC}">${stT}</span></div>
+        <div class="bc-cust">${b.cust}</div>
+        <div class="del-route">📍 ${b.zone||'Ranchi'}</div>
+      </div>`;
+    });
+  }
+  document.getElementById('pg-home').innerHTML=h;
+  setTimeout(()=>{
+    const ctx=document.getElementById('mch');if(!ctx)return;
+    if(ch1)ch1.destroy();
+    ch1=new Chart(ctx.getContext('2d'),{type:'bar',data:{labels:lb,datasets:[{data:tt,backgroundColor:['#BE1E2D','#D94452','#C4323E','#A01824'],borderRadius:6,maxBarThickness:34}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9.5,family:'Noto Sans'},color:'#998B8B'}},y:{beginAtZero:true,grid:{color:'#EAE3E3'},ticks:{font:{size:9},color:'#998B8B'}}}}});
+  },40);
+}
+
+// ===== STOCK =====
+let curCat=null;
+function rStock(){
+  let h=`<div class="tabs" id="stabs">`;
+  Object.entries(inv).forEach(([k,c])=>{h+=`<button class="tab${(curCat===k||(curCat===null&&k==='plywood'))?' act':''}" onclick="openCat('${k}')">${c.label}</button>`;});
+  h+=`</div><div id="slist"></div>`;
+  document.getElementById('pg-stock').innerHTML=h;
+  openCat(curCat||'plywood');
+}
+function openCat(k){
+  curCat=k;
+  document.querySelectorAll('#stabs .tab').forEach(t=>t.classList.remove('act'));
+  document.querySelectorAll('#stabs .tab').forEach(t=>{if(t.textContent===inv[k].label)t.classList.add('act');});
+  const c=inv[k];let h='';
+  c.items.forEach(it=>{
+    const low=it.qty<it.reorder;
+    let detail=`Reorder at ${it.reorder} · ₹${it.rate}/${c.unit.replace(/s$/,'')}`;
+    if(it.brand)detail=it.brand+' · '+detail;
+    h+=`<div class="sr${low?' low':''}">
+      <div><div class="sr-name">${it.name}</div><div class="sr-detail">${detail}</div>${low?'<div class="sr-warn">⚠ Below reorder level</div>':''}</div>
+      <div><div class="sr-qty">${it.qty}</div><div class="sr-unit">${c.unit}</div></div>
+    </div>`;
+  });
+  document.getElementById('slist').innerHTML=h;
+}
+
+// ===== NEW BILL =====
+function rBill(){
+  let all=[];Object.values(inv).forEach(c=>c.items.forEach(i=>all.push(i)));
+  let h=`<div class="cd"><div class="stl" style="margin-top:0">Customer</div>
+    <div class="fg"><label>Name</label><input id="bc" placeholder="Customer name"></div>
+    <div class="fg"><label>Phone</label><input id="bp" type="tel" placeholder="10 digit number"></div>
+    <div class="fg"><label>Address</label><textarea id="ba" placeholder="Delivery address"></textarea></div>
+    <div class="fg"><label>Delivery Zone</label><select id="bz"><option value="">Select area</option>${zones.map(z=>`<option value="${z.name}">${z.name}</option>`).join('')}</select></div>
+  </div>
+  <div class="cd"><div class="stl" style="margin-top:0">Items</div><div id="biwrap">`;
+  bItems.forEach((bi,i)=>{h+=biRow(i,all,bi);});
+  h+=`</div><button class="add-btn" onclick="addBI()">+ Add Item</button></div>
+    <div id="btwrap"></div>
+    <button class="pbtn" onclick="genBill()" style="margin-bottom:10px">Generate Bill</button>`;
+  document.getElementById('pg-bill').innerHTML=h;calcBT();
+}
+function biRow(i,all,bi){
+  let opts=`<option value="">Select</option>`;all.forEach(it=>{opts+=`<option value="${it.name}" data-r="${it.rate}" ${bi.name===it.name?'selected':''}>${it.name}</option>`;});
+  return `<div class="bi-row" id="br-${i}">
+    <div class="fg" style="flex:2"><select onchange="onIS(${i},this)">${opts}</select></div>
+    <div class="fg w2"><input type="number" min="1" value="${bi.qty||''}" placeholder="Qty" onchange="onQC(${i},this)"></div>
+    <div class="fg w2"><input type="number" value="${bi.rate||''}" placeholder="₹" id="rt-${i}" onchange="onRC(${i},this)"></div>
+    ${bItems.length>1?`<div class="rm-btn" onclick="rmBI(${i})">×</div>`:''}
+  </div>`;
+}
+function onIS(i,el){bItems[i].name=el.value;const o=el.options[el.selectedIndex];if(o.dataset.r){bItems[i].rate=+o.dataset.r;document.getElementById('rt-'+i).value=o.dataset.r;}calcBT();}
+function onQC(i,el){bItems[i].qty=+el.value||0;calcBT();}
+function onRC(i,el){bItems[i].rate=+el.value||0;calcBT();}
+function addBI(){bItems.push({name:'',qty:'',rate:''});rBill();}
+function rmBI(i){bItems.splice(i,1);rBill();}
+function calcBT(){
+  let sub=0;bItems.forEach(b=>{if(b.qty&&b.rate)sub+=b.qty*b.rate;});
+  const gst=Math.round(sub*0.18),w=document.getElementById('btwrap');if(!w)return;
+  w.innerHTML=sub>0?`<div style="padding:6px 0;font-size:11.5px;color:var(--g1);display:flex;justify-content:space-between"><span>Subtotal</span><span style="font-weight:700">₹${cm(sub)}</span></div>
+    <div style="padding:3px 0;font-size:11.5px;color:var(--g1);display:flex;justify-content:space-between"><span>GST (18%)</span><span style="font-weight:700">₹${cm(gst)}</span></div>
+    <div class="bt"><div class="bt-l">Total</div><div class="bt-a">₹${cm(sub+gst)}</div></div>`:'';
+}
+function genBill(){
+  const c=document.getElementById('bc').value.trim(),p=document.getElementById('bp').value.trim(),a=document.getElementById('ba').value.trim(),z=document.getElementById('bz').value;
+  if(!c){toast('Enter customer name');return;}if(!p||p.length<10){toast('Enter valid phone');return;}
+  const vi=bItems.filter(b=>b.name&&b.qty>0&&b.rate>0);if(!vi.length){toast('Add at least one item');return;}
+  const tot=vi.reduce((s,b)=>s+b.qty*b.rate,0);
+  const id='SWK-'+billCtr++;
+  const bill={id,cust:c,phone:p,addr:a||'—',zone:z||'Ranchi',date:new Date().toISOString().split('T')[0],
+    items:vi.map(b=>({name:b.name,qty:b.qty,rate:b.rate})),total:tot,gst:18,status:'pending',
+    delivery:{steps:[{t:'Order Placed',time:fmtNow(),done:true},{t:'Loaded & Dispatched',time:'—',done:false},{t:'Out for Delivery',time:'—',done:false},{t:'Delivered',time:'—',done:false}]}};
+  bills.unshift(bill);
+  vi.forEach(bi=>{Object.values(inv).forEach(cat=>{const f=cat.items.find(i=>i.name===bi.name);if(f)f.qty=Math.max(0,f.qty-bi.qty);});});
+  bItems=[{name:'',qty:'',rate:''}];
+  toast('Bill '+id+' generated');go('hist');
+}
+
+// ===== DELIVERY =====
+function rDel(){
+  let h=`<div class="stl" style="margin-top:2px">Ranchi Delivery Zone</div>
+    <div class="map-zone"><div class="map-card">
+      <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" style="background:#F9F5F0">
+        <!-- roads -->
+        <path d="M108 80 L150 105 L188 140 L192 185" stroke="#D1C7C7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M68 162 L90 120 L108 80" stroke="#D1C7C7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M90 120 L150 105" stroke="#D1C7C7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M150 105 L170 85 L205 110" stroke="#D1C7C7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M145 155 L188 140" stroke="#D1C7C7" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M115 175 L145 155" stroke="#D1C7C7" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M130 48 L108 80" stroke="#D1C7C7" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- delivery route highlight -->
+        <path d="M188 140 L150 105 L90 120 L68 162" stroke="#BE1E2D" stroke-width="2.5" fill="none" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+
+        <!-- zone areas -->
+        <circle cx="188" cy="140" r="16" fill="#BE1E2D" opacity="0.08" stroke="#BE1E2D" stroke-width="0.8"/>
+        <circle cx="108" cy="80" r="14" fill="#BE1E2D" opacity="0.08" stroke="#BE1E2D" stroke-width="0.8"/>
+        <circle cx="90" cy="120" r="14" fill="#BE1E2D" opacity="0.08" stroke="#BE1E2D" stroke-width="0.8"/>
+        <circle cx="68" cy="162" r="14" fill="#BE1E2D" opacity="0.08" stroke="#BE1E2D" stroke-width="0.8"/>`;
+
+  // plot all zones
+  zones.forEach(z=>{
+    const isMain=['Upper Bazar','Ratu Road','Harmu','Dhurwa'].includes(z.name);
+    const col=isMain?'#BE1E2D':'#665858';
+    const r=isMain?4:3;
+    h+=`<circle cx="${z.x}" cy="${z.y}" r="${r}" fill="${col}"/>
+        <text x="${z.x}" y="${z.y-7}" text-anchor="middle" font-size="${isMain?'7.5':'6.5'}" font-weight="${isMain?'700':'600'}" fill="${col}" font-family="Noto Sans, sans-serif">${z.name}</text>`;
+  });
+
+  // shop marker
+  h+=`<rect x="180" y="127" width="16" height="10" rx="2" fill="#BE1E2D"/>
+       <text x="188" y="134.5" text-anchor="middle" font-size="5.5" fill="#fff" font-weight="700">SHOP</text>`;
+
+  h+=`</svg>
+      <div class="map-legend">
+        <span><span class="dot" style="background:#BE1E2D"></span> Main zones</span>
+        <span><span class="dot" style="background:#665858"></span> Nearby areas</span>
+        <span><span class="dot" style="background:transparent;border:1.5px dashed #BE1E2D"></span> Active route</span>
+      </div>
+    </div></div>`;
+
+  // active deliveries
+  h+=`<div class="stl">Active Deliveries</div>`;
+  const active=bills.filter(b=>b.status!=='delivered');
+  if(active.length===0){
+    h+=`<div class="empty">No active deliveries right now</div>`;
+  } else {
+    active.forEach(b=>{
+      const stC=b.status==='transit'?'st-trn':'st-pen',stT=b.status==='transit'?'In Transit':'Pending';
+      const lastDone=b.delivery.steps.reduce((a,s,i)=>s.done?i:a,-1);
+      const curStep=b.delivery.steps[lastDone]?.t||'—';
+      h+=`<div class="del-card" onclick="openBD('${b.id}')">
+        <div class="del-top"><span class="bc-id">${b.id}</span><span class="st ${stC}">${stT}</span></div>
+        <div class="bc-cust" style="margin-top:3px">${b.cust}</div>
+        <div class="del-route">📍 ${b.zone} · ${curStep}</div>
+        <div class="del-bottom">
+          <span style="font-size:10px;color:var(--g2)">${b.items.length} item${b.items.length>1?'s':''}</span>
+          <span style="font-weight:800;font-size:13px">₹${cm(Math.round(b.total*1.18))}</span>
+        </div>
+      </div>`;
+    });
+  }
+
+  // recent completed
+  h+=`<div class="stl">Recent Completed</div>`;
+  const done=bills.filter(b=>b.status==='delivered').slice(0,3);
+  done.forEach(b=>{
+    h+=`<div class="del-card" onclick="openBD('${b.id}')">
+      <div class="del-top"><span class="bc-id">${b.id}</span><span class="st st-del">Delivered</span></div>
+      <div class="bc-cust" style="margin-top:3px">${b.cust}</div>
+      <div class="del-route">📍 ${b.zone} · ${fmtDate(b.date)}</div>
+    </div>`;
+  });
+
+  document.getElementById('pg-del').innerHTML=h;
+}
+
+// ===== HISTORY (Bills + Customers) =====
+let histTab='bills',billFlt='all';
+function rHist(){
+  let h=`<div class="tabs" style="margin-bottom:14px">
+    <button class="tab${histTab==='bills'?' act':''}" onclick="histTab='bills';rHist()">All Bills</button>
+    <button class="tab${histTab==='custs'?' act':''}" onclick="histTab='custs';rHist()">Customers</button>
+  </div>`;
+  if(histTab==='bills'){
+    h+=`<div class="tabs" style="margin-bottom:10px">
+      <button class="tab${billFlt==='all'?' act':''}" onclick="billFlt='all';rHist()" style="font-size:9.5px;padding:5px 9px">All</button>
+      <button class="tab${billFlt==='pending'?' act':''}" onclick="billFlt='pending';rHist()" style="font-size:9.5px;padding:5px 9px">Pending</button>
+      <button class="tab${billFlt==='transit'?' act':''}" onclick="billFlt='transit';rHist()" style="font-size:9.5px;padding:5px 9px">Transit</button>
+      <button class="tab${billFlt==='delivered'?' act':''}" onclick="billFlt='delivered';rHist()" style="font-size:9.5px;padding:5px 9px">Delivered</button>
+    </div>`;
+    const filt=billFlt==='all'?bills:bills.filter(b=>b.status===billFlt);
+    if(!filt.length){h+=`<div class="empty">No bills found</div>`;}
+    else filt.forEach(b=>{
+      const stC=b.status==='delivered'?'st-del':b.status==='transit'?'st-trn':'st-pen';
+      const stT=b.status==='delivered'?'Delivered':b.status==='transit'?'In Transit':'Pending';
+      h+=`<div class="bc" onclick="openBD('${b.id}')">
+        <div class="bc-top"><span class="bc-id">${b.id}</span><span class="bc-date">${fmtDate(b.date)}</span></div>
+        <div class="bc-cust">${b.cust}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px">
+          <div class="bc-amt">₹${cm(Math.round(b.total*1.18))}</div><span class="st ${stC}">${stT}</span>
+        </div>
+      </div>`;
+    });
+  } else {
+    // customers
+    const cm2={};
+    bills.forEach(b=>{if(!cm2[b.phone])cm2[b.phone]={name:b.cust,phone:b.phone,addr:b.addr,zone:b.zone,orders:0,spent:0};cm2[b.phone].orders++;cm2[b.phone].spent+=Math.round(b.total*1.18);});
+    const custs=Object.values(cm2).sort((a,b)=>b.spent-a.spent);
+    h+=`<div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input placeholder="Search customers..." oninput="fCusts(this.value)"></div><div id="culist">`;
+    custs.forEach(c=>{h+=cuHTML(c);});
+    h+=`</div>`;
+  }
+  document.getElementById('pg-hist').innerHTML=h;
+}
+function cuHTML(c){
+  return `<div class="cuc"><div class="cu-name">${c.name}</div><div class="cu-ph">${c.phone}</div>
+    <div class="cu-meta"><span><b>${c.orders}</b> order${c.orders>1?'s':''}</span><span>Spent: <b>₹${cm(c.spent)}</b></span></span><span>📍 ${c.zone||'—'}</span></div>
+    <div class="cu-addr">${c.addr}</div></div>`;
+}
+function fCusts(q){
+  q=q.toLowerCase();const cm2={};
+  bills.forEach(b=>{if(!cm2[b.phone])cm2[b.phone]={name:b.cust,phone:b.phone,addr:b.addr,zone:b.zone,orders:0,spent:0};cm2[b.phone].orders++;cm2[b.phone].spent+=Math.round(b.total*1.18);});
+  const r=Object.values(cm2).filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+  document.getElementById('culist').innerHTML=r.map(cuHTML).join('');
+}
+
+// ===== BILL DETAIL MODAL =====
+function openBD(id){
+  const b=bills.find(x=>x.id===id);if(!b)return;
+  const grand=Math.round(b.total*(1+b.gst/100));
+  const stC=b.status==='delivered'?'st-del':b.status==='transit'?'st-trn':'st-pen';
+  const stT=b.status==='delivered'?'Delivered':b.status==='transit'?'In Transit':'Pending';
+  let h=`<div class="mh"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="mt">Invoice ${b.id}</div><span class="st ${stC}" style="font-size:10px">${stT}</span></div>
+    <div class="mr"><span class="mr-l">Customer</span><span class="mr-v">${b.cust}</span></div>
+    <div class="mr"><span class="mr-l">Phone</span><span class="mr-v">${b.phone}</span></div>
+    <div class="mr"><span class="mr-l">Address</span><span class="mr-v">${b.addr}</span></div>
+    <div class="mr"><span class="mr-l">Zone</span><span class="mr-v">${b.zone||'—'}</span></div>
+    <div class="mr"><span class="mr-l">Date</span><span class="mr-v">${fmtDate(b.date)}</span></div>
+    <div class="mi-h"><span>Item</span><span>Qty × Rate = Amount</span></div>`;
+  b.items.forEach(it=>{h+=`<div class="mi-r"><span>${it.name}</span><span>${it.qty} × ₹${it.rate} = ₹${cm(it.qty*it.rate)}</span></div>`;});
+  h+=`<div class="mi-r" style="color:var(--g1)"><span>GST (${b.gst}%)</span><span>₹${cm(Math.round(b.total*b.gst/100))}</span></div>
+    <div class="mt-r"><span>Grand Total</span><span style="color:var(--r)">₹${cm(grand)}</span></div>`;
+
+  h+=`<div class="dt"><div class="dt-t">Delivery Tracking</div>`;
+  const lastD=b.delivery.steps.reduce((a,s,i)=>s.done?i:a,-1);
+  b.delivery.steps.forEach((s,i)=>{
+    h+=`<div class="ds"><div class="dd${s.done?(i===lastD?' act':' done'):''}"></div><div><div class="dt-x">${s.t}</div><div class="dt-tm">${s.time}</div></div></div>`;
+  });
+  h+=`</div>`;
+
+  if(b.status!=='delivered'){
+    h+=`<div style="display:flex;gap:7px;margin-top:12px">`;
+    if(b.status==='pending')h+=`<button class="pbtn" style="flex:1;font-size:11.5px" onclick="advDel('${b.id}','transit')">Mark In Transit</button>`;
+    if(b.status==='transit')h+=`<button class="pbtn" style="flex:1;font-size:11.5px" onclick="advDel('${b.id}','delivered')">Mark Delivered</button>`;
+    h+=`<button class="pbtn pbtn-o" style="flex:1;font-size:11.5px" onclick="closeMod()">Close</button></div>`;
+  } else {
+    h+=`<button class="pbtn pbtn-o" style="margin-top:12px;font-size:11.5px" onclick="closeMod()">Close</button>`;
+  }
+  document.getElementById('bmod-body').innerHTML=h;
+  document.getElementById('bmod').classList.add('on');
+}
+function advDel(id,ns){
+  const b=bills.find(x=>x.id===id);if(!b)return;
+  b.status=ns;
+  if(ns==='transit'){b.delivery.steps[1]={t:'Loaded & Dispatched',time:fmtNow(),done:true};b.delivery.steps[2]={t:'Out for Delivery',time:fmtNow(),done:true};}
+  if(ns==='delivered'){b.delivery.steps.forEach(s=>{s.done=true;if(s.time==='—')s.time=fmtNow();});}
+  openBD(id);toast('Status updated');
+}
+function closeMod(){document.getElementById('bmod').classList.remove('on');}
+document.getElementById('bmod').addEventListener('click',function(e){if(e.target===this)closeMod();});
+
+// ===== UTILS =====
+function cm(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtDate(d){const dt=new Date(d+'T00:00:00'),m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return dt.getDate()+' '+m[dt.getMonth()]+', '+dt.getFullYear();}
+function fmtNow(){const d=new Date(),m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let h=d.getHours(),mn=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return d.getDate()+' '+m[d.getMonth()]+', '+h+':'+String(mn).padStart(2,'0')+' '+ap;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function tick(){const d=new Date();document.getElementById('clk').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');}
+tick();setInterval(tick,30000);
+</script>
+</body>
+</html>
